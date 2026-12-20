@@ -1,3 +1,6 @@
+CREATE DATABASE IF NOT EXISTS db_gudang_grosir;
+USE db_gudang_grosir;
+
 -- 1. TABEL SUPPLIER
 CREATE TABLE suppliers (
     supplier_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -32,8 +35,8 @@ CREATE TABLE incoming_transactions (
     incoming_id INT AUTO_INCREMENT PRIMARY KEY,
     product_id INT,
     jumlah_masuk INT NOT NULL,
-    tanggal_masuk TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- <- SISIHKAN INI DI SINI
-    FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
+    tanggal_masuk TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE RESTRICT
 );
 
 -- 5. TABEL TRANSAKSI KELUAR
@@ -42,7 +45,7 @@ CREATE TABLE outgoing_transactions (
     product_id INT,
     jumlah_keluar INT NOT NULL,
     total_harga DECIMAL(12, 2) NOT NULL,
-    FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
+    FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE RESTRICT
 );
 
 -- TRIGGER BARANG MASUK
@@ -60,6 +63,20 @@ FOR EACH ROW
 UPDATE products 
 SET stok_gudang = stok_gudang - NEW.jumlah_keluar
 WHERE product_id = NEW.product_id;
+
+DELIMITER //
+CREATE TRIGGER before_outgoing_insert
+BEFORE INSERT ON outgoing_transactions
+FOR EACH ROW
+BEGIN
+    DECLARE stok_sekarang INT;
+    SELECT stok_gudang INTO stok_sekarang
+    FROM products WHERE product_id = NEW.product_id;
+    IF stok_sekarang < NEW.jumlah_keluar THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Stok tidak cukup';
+    END IF;
+END //
+DELIMITER ;
 
 -- ISI DATA DUMMY
 INSERT INTO suppliers (nama_supplier, kontak, alamat) VALUES
@@ -105,6 +122,7 @@ WHERE stok_gudang < 20;
 -- -------------------------------------------------------------------------
 
 -- Procedure untuk mencatat barang masuk dengan mudah
+DELIMITER //
 CREATE PROCEDURE sp_restock_barang(
     IN p_product_id INT, 
     IN p_jumlah INT
@@ -112,9 +130,11 @@ CREATE PROCEDURE sp_restock_barang(
 BEGIN
     INSERT INTO incoming_transactions (product_id, jumlah_masuk) 
     VALUES (p_product_id, p_jumlah);
-END;
+END //
+DELIMITER ;
 
 -- Procedure untuk mencatat penjualan grosir dengan mudah
+DELIMITER //
 CREATE PROCEDURE sp_penjualan_grosir(
     IN p_product_id INT, 
     IN p_jumlah INT,
@@ -123,7 +143,8 @@ CREATE PROCEDURE sp_penjualan_grosir(
 BEGIN
     INSERT INTO outgoing_transactions (product_id, jumlah_keluar, total_harga) 
     VALUES (p_product_id, p_jumlah, p_total_harga);
-END;
+END //
+DELIMITER ;
 
 
 -- -------------------------------------------------------------------------
