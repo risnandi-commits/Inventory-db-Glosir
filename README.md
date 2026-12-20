@@ -2,7 +2,7 @@
 
 Skema database relasional untuk mencatat stok barang, supplier, dan transaksi masuk/keluar di gudang grosir skala kecil. Proyek mandiri yang cocok sebagai bahan belajar, tugas kuliah, atau prototipe backend inventori.
 
-![ERD](ERD-warehouse-inventory.jpg)
+![ERD](ERD-inventory.png)
 
 ## Struktur Tabel
 
