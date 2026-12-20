@@ -1,4 +1,4 @@
-# Database Inventori Gudang Grosir (MySQL)
+# Database Inventori Gudang Grosir MySQL
 
 Skema database relasional untuk mencatat stok barang, supplier, dan transaksi masuk/keluar di gudang grosir skala kecil. Proyek mandiri yang cocok sebagai bahan belajar, tugas kuliah, atau prototipe backend inventori.
 
@@ -14,7 +14,6 @@ Skema database relasional untuk mencatat stok barang, supplier, dan transaksi ma
 | `incoming_transactions` | `incoming_id` | `product_id` | Riwayat barang masuk |
 | `outgoing_transactions` | `outgoing_id` | `product_id` | Riwayat penjualan/barang keluar |
 
---
 ## Fitur
 
 - **Stok otomatis:** trigger `AFTER INSERT` menambah stok saat barang masuk dan mengurangi stok saat barang keluar.
@@ -25,7 +24,6 @@ Skema database relasional untuk mencatat stok barang, supplier, dan transaksi ma
 - **Index:** `idx_nama_barang` untuk pencarian nama barang.
 - **Data contoh** dan **query pengujian** sudah termasuk di file SQL.
 
---
 ## Cara Pakai
 
 1. Buka phpMyAdmin atau MySQL Workbench.
@@ -53,14 +51,12 @@ CALL sp_restock_barang(1, 50);
 CALL sp_penjualan_grosir(1, 10, 320000.00);
 ```
 
---
 ## Batasan Saat Ini
 
 - `total_harga` transaksi keluar masih diinput manual.
 - Transaksi keluar belum punya kolom tanggal.
 - Belum ada tabel pelanggan, user, atau retur barang.
 
---
 ## Lisensi
 
 Dilisensikan di bawah MIT License — bebas digunakan untuk keperluan pribadi maupun komersial.
