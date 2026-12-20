@@ -59,4 +59,4 @@ CALL sp_penjualan_grosir(1, 10, 320000.00);
 
 ## Lisensi
 
-- Dilisensikan di bawah MIT License — bebas digunakan untuk keperluan pribadi maupun komersial.
+Dilisensikan di bawah MIT License — bebas digunakan untuk keperluan pribadi maupun komersial.
