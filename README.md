@@ -1,42 +1,62 @@
-# Inventory Database System (MySQL v2)
+# Database Inventori Gudang Grosir (MySQL)
 
-A robust, relational, and production-ready MySQL database schema designed for inventtory operations. It comes equipped with automation features like database triggers for stock management and data consistency constraints, making it highly suitable for academic projects, portfolios, or small business inventory backends.
+Skema database relasional untuk mencatat stok barang, supplier, dan transaksi masuk/keluar di gudang grosir skala kecil. Proyek mandiri yang cocok sebagai bahan belajar, tugas kuliah, atau prototipe backend inventori.
 
-## Database Schema Architecture
-The database consists of 5 tightly-coupled relational tables:
-- `kategori`: Handles product categorization.
-- `supplier`: Manages supplier credentials and contact details.
-- `barang`: The master product table tracking current stock levels and pricing (`harga_modal`, `harga_grosir`).
-- `transaksi_masuk`: Logs incoming stock from suppliers (recalculates `total_harga` dynamically).
-- `transaksi_keluar`: Logs outgoing stock distribution to buyers.
+![ERD](ERD-warehouse-inventory.jpg)
 
-## Advanced Features
-- **Automated Stock Tracking:** Built-in `AFTER INSERT` and `BEFORE INSERT` triggers that automatically increment/decrement stock upon transactions.
-- **Stock Deficit Prevention:** The outbound trigger throws a custom SQL State error (`45000`) if a transaction attempts to fetch more stock than available.
-- **Dynamic Columns:** Utilizes MySQL `GENERATED ALWAYS AS STORED` columns to calculate transaction totals on the fly without manual inputs.
-- **Data Integrity:** Strict `FOREIGN KEY` constraints with `ON DELETE RESTRICT` rules to safe-keep historical transaction footprints.
+## Struktur Tabel
 
-## Getting Started
-1. Open your database administration tool (e.g., phpMyAdmin, MySQL Workbench).
-2. Create a new database or uncomment the setup headers inside the script:
-   ```sql
-   CREATE DATABASE db_gudang_grosir;
-   USE db_gudang_grosir;
+| Tabel | Primary Key | Foreign Key | Fungsi |
+|---|---|---|---|
+| `suppliers` | `supplier_id` | - | Data supplier dan kontak |
+| `categories` | `category_id` | - | Pengelompokan barang |
+| `products` | `product_id` | `category_id`, `supplier_id` | Data barang, harga, dan stok saat ini |
+| `incoming_transactions` | `incoming_id` | `product_id` | Riwayat barang masuk |
+| `outgoing_transactions` | `outgoing_id` | `product_id` | Riwayat penjualan/barang keluar |
 
----
+## Fitur
 
-## Database Component Breakdown
+- **Stok otomatis:** trigger `AFTER INSERT` menambah stok saat barang masuk dan mengurangi stok saat barang keluar.
+- **Pencegah stok minus:** trigger `BEFORE INSERT` menolak penjualan jika stok tidak cukup (error `45000`).
+- **Riwayat aman:** foreign key transaksi memakai `ON DELETE RESTRICT`, jadi barang yang punya transaksi tidak bisa dihapus.
+- **2 View laporan:** `v_neraca_keuntungan` (omset dan profit per produk) dan `v_peringatan_stok` (barang dengan stok di bawah 20).
+- **2 Stored Procedure:** `sp_restock_barang` dan `sp_penjualan_grosir` untuk input transaksi lebih mudah.
+- **Index:** `idx_nama_barang` untuk pencarian nama barang.
+- **Data contoh** dan **query pengujian** sudah termasuk di file SQL.
 
-| Entity | Primary Key | Foreign Key | Description |
-| :--- | :--- | :--- | :--- |
-| **Suppliers** | `id_suppliers` | None | Stores supplier contact details. |
-| **Categories** | `id_categories` | None | Groups products into specific types. |
-| **Product** | `id_product` | `id_categories`, `id_suppliers` | Core inventory details and stock levels. |
-| **Incoming_transactions** | `id_incoming` | `id_product` | Tracks incoming restock batches. |
-| **Outgoing_transactions** | `id_outgoing` | `id_product` | Tracks sales and outgoing stock. |
+## Cara Pakai
 
-### Features Included
-* 🔄 **Automated Inventory Tracking** via MySQL Triggers.
-* 📈 **Real-time Profit & Stock Alerts** via Database Views.
-* ⚡ **Performance Optimization** via Database Indexing.
+1. Buka phpMyAdmin atau MySQL Workbench.
+2. Import file `Inventory-Glosir-db.sql` (database `db_gudang_grosir` dibuat otomatis).
+3. Atau lewat terminal:
+   ```bash
+   mysql -u root -p < Inventory-Glosir-db.sql
+   ```
 
+Diuji di MariaDB 10.11.
+
+## Contoh Penggunaan
+
+```sql
+-- Laporan keuntungan
+SELECT * FROM v_neraca_keuntungan;
+
+-- Barang yang stoknya menipis
+SELECT * FROM v_peringatan_stok;
+
+-- Tambah stok barang ID 1 sebanyak 50
+CALL sp_restock_barang(1, 50);
+
+-- Catat penjualan: barang ID 1, 10 unit, total Rp320.000
+CALL sp_penjualan_grosir(1, 10, 320000.00);
+```
+
+## Batasan Saat Ini
+
+- `total_harga` transaksi keluar masih diinput manual.
+- Transaksi keluar belum punya kolom tanggal.
+- Belum ada tabel pelanggan, user, atau retur barang.
+
+## Lisensi
+
+MIT
